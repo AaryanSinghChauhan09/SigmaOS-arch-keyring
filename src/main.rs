@@ -63,7 +63,10 @@ fn main() {
                     name: args[3].clone(),
                     email: args[4].clone(),
                     status: parse_key_status(&args[5]),
-                    created: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs(),
+                    created: std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .unwrap()
+                        .as_secs(),
                     expires: None,
                 };
                 keyring.add_key(key).map_err(|e| e.to_string())?;

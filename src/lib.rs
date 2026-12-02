@@ -100,7 +100,9 @@ impl Keyring {
     }
 
     pub fn list_revoked_keys(&self) -> impl Iterator<Item = &GpgKey> {
-        self.keys.values().filter(|k| k.status == KeyStatus::Revoked)
+        self.keys
+            .values()
+            .filter(|k| k.status == KeyStatus::Revoked)
     }
 
     pub fn state_path() -> PathBuf {
@@ -110,7 +112,9 @@ impl Keyring {
         let base = std::env::var("XDG_STATE_HOME")
             .map(PathBuf::from)
             .unwrap_or_else(|_| {
-                let mut p = std::env::var("HOME").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from("/tmp"));
+                let mut p = std::env::var("HOME")
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|_| PathBuf::from("/tmp"));
                 p.push(".local/state");
                 p
             });
@@ -122,18 +126,33 @@ impl Keyring {
         if let Some(p) = path.parent() {
             std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
         }
-        std::fs::write(path, j).map_err(|e| e.to_string())
+        // Atomic write via sibling temp file + rename; owner-only mode —
+        // keyring state must not be world-writable state.
+        let mut tmp = path.clone().into_os_string();
+        tmp.push(".tmp");
+        let tmp = PathBuf::from(tmp);
+        std::fs::write(&tmp, j).map_err(|e| e.to_string())?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o600))
+                .map_err(|e| e.to_string())?;
+        }
+        std::fs::rename(&tmp, path).map_err(|e| e.to_string())
     }
 
     pub fn load_from(path: &PathBuf) -> Result<Self, String> {
         let txt = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-        let keys: BTreeMap<String, GpgKey> = serde_json::from_str(&txt).map_err(|e| e.to_string())?;
+        let keys: BTreeMap<String, GpgKey> =
+            serde_json::from_str(&txt).map_err(|e| e.to_string())?;
         Ok(Self { keys })
     }
 }
 
 impl Default for Keyring {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 #[cfg(test)]
@@ -188,7 +207,8 @@ mod tests {
             status: KeyStatus::Valid,
             created: 1,
             expires: None,
-        }).unwrap();
+        })
+        .unwrap();
         k.add_key(GpgKey {
             id: "2".into(),
             fingerprint: "DEF".into(),
@@ -197,7 +217,8 @@ mod tests {
             status: KeyStatus::Revoked,
             created: 1,
             expires: None,
-        }).unwrap();
+        })
+        .unwrap();
         assert_eq!(k.list_valid_keys().count(), 1);
         assert_eq!(k.list_revoked_keys().count(), 1);
     }
@@ -213,7 +234,8 @@ mod tests {
             status: KeyStatus::Valid,
             created: 1,
             expires: None,
-        }).unwrap();
+        })
+        .unwrap();
         let path = PathBuf::from("/tmp/test-keyring.json");
         k.save_to(&path).unwrap();
         let k2 = Keyring::load_from(&path).unwrap();
