@@ -1,4 +1,4 @@
-# AGENTS.md — SigmaOS-arch-keyring
+# AGENTS.md — SigmaOS-pacman-keyring
 
 Machine-readable rules for AI agents working in this repository.
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS-arch-keyring: Arch Linux keyring management
+//! SigmaOS-pacman-keyring: SigmaOS keyring management
 //!
-//! GPG key management for Arch Linux package signing.
+//! GPG key management for SigmaOS package signing.
 
 #![forbid(unsafe_code)]
 
@@ -118,7 +118,7 @@ impl Keyring {
                 p.push(".local/state");
                 p
             });
-        base.join("sigmaos/arch-keyring.json")
+        base.join("sigmaos/pacman-keyring.json")
     }
 
     pub fn save_to(&self, path: &PathBuf) -> Result<(), String> {

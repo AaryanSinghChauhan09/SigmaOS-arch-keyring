@@ -1,4 +1,4 @@
-name = "SigmaOS-arch-keyring"
-description = "Arch Linux keyring management for GPG keys"
+name = "SigmaOS-pacman-keyring"
+description = "SigmaOS keyring management for GPG keys"
 version = "0.1.0"
 license = "GPL-3.0-or-later"

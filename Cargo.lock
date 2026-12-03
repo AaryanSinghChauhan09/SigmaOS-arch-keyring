@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "SigmaOS-arch-keyring"
+name = "SigmaOS-pacman-keyring"
 version = "0.1.0"
 dependencies = [
  "serde",

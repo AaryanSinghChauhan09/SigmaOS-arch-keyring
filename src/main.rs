@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! SigmaOS Arch Keyring CLI
+//! SigmaOS Pacman Keyring CLI
 
-use arch_keyring::{GpgKey, KeyStatus, Keyring};
+use pacman_keyring::{GpgKey, KeyStatus, Keyring};
 use std::path::PathBuf;
 use std::process::exit;
 
@@ -24,7 +24,7 @@ fn save(k: &Keyring) -> Result<(), String> {
 }
 
 fn usage() -> ! {
-    eprintln!("usage: sigmaos-arch-keyring <command> [args]");
+    eprintln!("usage: sigmaos-pacman-keyring <command> [args]");
     eprintln!("commands:");
     eprintln!("  add <id> <fingerprint> <name> <email> <status>");
     eprintln!("  remove <id>");
@@ -55,7 +55,7 @@ fn main() {
         match args[0].as_str() {
             "add" => {
                 if args.len() != 6 {
-                    return Err("usage: sigmaos-arch-keyring add <id> <fingerprint> <name> <email> <status>".into());
+                    return Err("usage: sigmaos-pacman-keyring add <id> <fingerprint> <name> <email> <status>".into());
                 }
                 let key = GpgKey {
                     id: args[1].clone(),
@@ -75,7 +75,7 @@ fn main() {
             }
             "remove" => {
                 if args.len() != 2 {
-                    return Err("usage: sigmaos-arch-keyring remove <id>".into());
+                    return Err("usage: sigmaos-pacman-keyring remove <id>".into());
                 }
                 keyring.remove_key(&args[1]).map_err(|e| e.to_string())?;
                 save(&keyring)?;
@@ -107,7 +107,7 @@ fn main() {
     match result {
         Ok(()) => {}
         Err(e) => {
-            eprintln!("sigmaos-arch-keyring: {e}");
+            eprintln!("sigmaos-pacman-keyring: {e}");
             if e.starts_with("unknown command") {
                 usage();
             }

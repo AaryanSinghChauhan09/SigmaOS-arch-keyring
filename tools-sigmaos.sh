@@ -1,5 +1,5 @@
 #!/bin/bash
-# tools-sigmaos.sh - SigmaOS interconnect script for SigmaOS-arch-keyring
+# tools-sigmaos.sh - SigmaOS interconnect script for SigmaOS-pacman-keyring
 
 set -euo pipefail
 

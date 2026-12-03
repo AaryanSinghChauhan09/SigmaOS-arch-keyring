@@ -3,4 +3,4 @@
 ## [0.1.0] - 2026-12-02
 
 ### Added
-- Initial SigmaOS SigmaOS-arch-keyring component
+- Initial SigmaOS SigmaOS-pacman-keyring component
